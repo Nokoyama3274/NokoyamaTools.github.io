@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元素記号クイズ</title>
+    <style>
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-surface: #FEF7FF;
+            --md-sys-color-secondary-container: #E8DEF8;
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-error: #B3261E;
+            --md-sys-color-success: #4CAF50;
+            --md-sys-color-tertiary: #7D5260;
+            --md-sys-color-on-tertiary: #FFFFFF;
+        }
+
+        body {
+            margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            background-color: var(--md-sys-color-surface); font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background-color: var(--md-sys-color-secondary-container);
+            padding: 24px; border-radius: 28px; text-align: center; width: 340px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 { font-size: 20px; margin-bottom: 20px; color: var(--md-sys-color-primary); }
+        .hidden { display: none !important; }
+
+        .setting-item { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; font-size: 14px; }
+        input[type="number"] { width: 50px; padding: 6px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline); text-align: center; }
+        
+        .preset-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .preset-btn {
+            background-color: var(--md-sys-color-surface);
+            border: 1px solid var(--md-sys-color-outline);
+            color: var(--md-sys-color-primary);
+            border-radius: 8px; padding: 6px 10px; font-size: 11px; cursor: pointer;
+        }
+
+        .slider-container { width: 100%; margin: 12px 0; text-align: left; }
+        .slider-label { font-size: 13px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .android-slider {
+            -webkit-appearance: none; width: 100%; height: 20px;
+            background: var(--md-sys-color-surface); border-radius: 10px;
+            outline: none; cursor: pointer; border: 1px solid var(--md-sys-color-outline);
+        }
+        .android-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 24px; height: 24px;
+            background: var(--md-sys-color-error); border-radius: 50%;
+            border: 4px solid var(--md-sys-color-surface); box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--md-sys-color-outline); transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--md-sys-color-primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .btn { width: 100%; padding: 14px; border-radius: 100px; border: none; background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 500; cursor: pointer; margin-top: 12px; font-size: 16px; transition: all 0.2s; }
+        .btn-endless { background-color: var(--md-sys-color-error); color: white; }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+        .btn:active:not(:disabled) { opacity: 0.8; transform: scale(0.98); }
+        .btn-secondary { background-color: transparent; color: var(--md-sys-color-outline); border: 1px solid var(--md-sys-color-outline); margin-top: 8px; }
+        .btn-result-direct { background-color: var(--md-sys-color-error); color: white; border: none; }
+        
+        .btn-hint { 
+            background-color: var(--md-sys-color-tertiary); 
+            color: var(--md-sys-color-on-tertiary); 
+            border-radius: 12px;
+            padding: 8px; font-size: 14px; margin-top: 12px;
+        }
+
+        #symbol-display { font-size: 72px; font-weight: 700; min-height: 100px; display: flex; align-items: center; justify-content: center; margin: 10px 0; line-height: 1.2; }
+        #element-number { font-size: 13px; color: var(--md-sys-color-outline); display: flex; justify-content: space-between; width: 100%; }
+        #answer-input { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--md-sys-color-outline); font-size: 16px; outline: none; }
+        #result-mark { font-size: 48px; height: 60px; font-weight: bold; margin-top: 8px; }
+
+        .result-stats { text-align: left; background: rgba(255,255,255,0.4); padding: 16px; border-radius: 20px; margin: 16px 0; }
+        .stat-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px; }
+        .divider { margin: 24px 0 12px; border-top: 1px solid var(--md-sys-color-outline); position: relative; }
+        .divider-text { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--md-sys-color-secondary-container); padding: 0 12px; font-size: 11px; color: var(--md-sys-color-outline); font-weight: bold; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div id="start-screen" class="card">
+    <h1>元素記号クイズ</h1>
+    
+    <div class="setting-item">
+        <span>範囲:</span>
+        <div><input type="number" id="range-start" value="1"> 〜 <input type="number" id="range-end" value="20"></div>
+    </div>
+    <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div class="preset-group">
+            <button class="preset-btn" onclick="setRange(1, 20)">簡単</button>
+            <button class="preset-btn" onclick="setRange(1, 56)">普通</button>
+            <button class="preset-btn" onclick="setRange(1, 94)">難しい</button>
+            <button class="preset-btn" onclick="setRange(1, 118)">すべて</button>
+        </div>
+    </div>
+    <div class="setting-item">
+        <span>名称 ↔ 記号:</span>
+        <label class="switch"><input type="checkbox" id="normal-mode-toggle"><span class="slider"></span></label>
+    </div>
+    <div class="setting-item">
+        <span>ランダム:</span>
+        <label class="switch"><input type="checkbox" id="random-toggle" checked><span class="slider"></span></label>
+    </div>
+    <button class="btn" onclick="startQuiz()">通常モードを開始</button>
+
+    <div class="divider"><span class="divider-text">ENDLESS</span></div>
+    
+    <div class="slider-container">
+        <div class="slider-label">
+            <span>ライフ設定:</span>
+            <span id="life-val" style="font-weight: bold; color: var(--md-sys-color-error);">3</span>
+        </div>
+        <input type="range" id="life-slider" class="android-slider" min="1" max="10" value="3" oninput="updateLifeLabel(this.value)">
+    </div>
+    
+    <div class="setting-item">
+        <span>名称 ↔ 記号 (エンドレス):</span>
+        <label class="switch"><input type="checkbox" id="endless-mode-toggle"><span class="slider"></span></label>
+    </div>
+    
+    <button class="btn btn-endless" onclick="startEndlessMode()">エンドレスモードを開始</button>
+</div>
+
+<div id="quiz-screen" class="card hidden">
+    <div id="element-number"><span id="q-progress"></span><span id="life-display" style="color: var(--md-sys-color-error);"></span></div>
+    <div id="symbol-display"></div>
+    <div id="correct-answer-hint" style="height:24px;"></div>
+    <div class="input-group" style="display: flex; gap: 8px;">
+        <input type="text" id="answer-input" autocomplete="off" autocapitalize="none">
+        <button id="action-btn" class="btn" style="width: auto; margin:0; padding: 0 20px;" onclick="handleAction()">送信</button>
+    </div>
+    <div id="result-mark"></div>
+    <button id="giveup-btn" class="btn btn-hint hidden" onclick="showAnswer()">答えを確認する</button>
+    <button id="exit-btn" class="btn btn-secondary" onclick="showFinalResult()">中断</button>
+</div>
+
+<div id="result-screen" class="card hidden">
+    <h1 id="result-title">Result</h1>
+    <div class="result-stats">
+        <div id="res-line-range" class="stat-line"><span>記録:</span> <span id="res-range" class="stat-value" style="font-weight:bold;"></span></div>
+        <div id="res-line-correct" class="stat-line"><span>正解数:</span> <span id="res-correct" class="stat-value" style="font-weight:bold;"></span></div>
+        <div id="res-line-accuracy" class="stat-line"><span>正答率:</span> <span id="res-accuracy" class="stat-value" style="font-weight:bold;"></span></div>
+        <div style="margin-top: 12px; border-top: 1px solid var(--md-sys-color-outline); padding-top: 12px; text-align: center;">
+            <div id="res-stars" style="font-size: 24px; color: #FFD700; letter-spacing: 2px;"></div>
+            <div id="res-excellent" style="font-size: 18px; font-weight: bold; color: var(--md-sys-color-primary); margin-top: 4px;"></div>
+        </div>
+    </div>
+    <button class="btn" onclick="location.reload()">戻る</button>
+</div>
+
+<script>
+    const allElements = [
+        { n: 1, s: "H", name: "水素" }, { n: 2, s: "He", name: "ヘリウム" },
+        { n: 3, s: "Li", name: "リチウム" }, { n: 4, s: "Be", name: "ベリリウム" },
+        { n: 5, s: "B", name: "ホウ素" }, { n: 6, s: "C", name: "炭素" },
+        { n: 7, s: "N", name: "窒素" }, { n: 8, s: "O", name: "酸素" },
+        { n: 9, s: "F", name: "フッ素" }, { n: 10, s: "Ne", name: "ネオン" },
+        { n: 11, s: "Na", name: "ナトリウム" }, { n: 12, s: "Mg", name: "マグネシウム" },
+        { n: 13, s: "Al", name: "アルミニウム" }, { n: 14, s: "Si", name: "ケイ素" },
+        { n: 15, s: "P", name: "リン" }, { n: 16, s: "S", name: "硫黄" },
+        { n: 17, s: "Cl", name: "塩素" }, { n: 18, s: "Ar", name: "アルゴン" },
+        { n: 19, s: "K", name: "カリウム" }, { n: 20, s: "Ca", name: "カルシウム" },
+        { n: 21, s: "Sc", name: "スカンジウム" }, { n: 22, s: "Ti", name: "チタン" },
+        { n: 23, s: "V", name: "バナジウム" }, { n: 24, s: "Cr", name: "クロム" },
+        { n: 25, s: "Mn", name: "マンガン" }, { n: 26, s: "Fe", name: "鉄" },
+        { n: 27, s: "Co", name: "コバルト" }, { n: 28, s: "Ni", name: "ニッケル" },
+        { n: 29, s: "Cu", name: "銅" }, { n: 30, s: "Zn", name: "亜鉛" },
+        { n: 31, s: "Ga", name: "ガリウム" }, { n: 32, s: "Ge", name: "ゲルマニウム" },
+        { n: 33, s: "As", name: "ヒ素" }, { n: 34, s: "Se", name: "セレン" },
+        { n: 35, s: "Br", name: "臭素" }, { n: 36, s: "Kr", name: "クリプトン" },
+        { n: 37, s: "Rb", name: "ルビジウム" }, { n: 38, s: "Sr", name: "ストロンチウム" },
+        { n: 39, s: "Y", name: "イットリウム" }, { n: 40, s: "Zr", name: "ジルコニウム" },
+        { n: 41, s: "Nb", name: "ニオブ" }, { n: 42, s: "Mo", name: "モリブデン" },
+        { n: 43, s: "Tc", name: "テクネチウム" }, { n: 44, s: "Ru", name: "ルテニウム" },
+        { n: 45, s: "Rh", name: "ロジウム" }, { n: 46, s: "Pd", name: "パラジウム" },
+        { n: 47, s: "Ag", name: "銀" }, { n: 48, s: "Cd", name: "カドミウム" },
+        { n: 49, s: "In", name: "インジウム" }, { n: 50, s: "Sn", name: "スズ" },
+        { n: 51, s: "Sb", name: "アンチモン" }, { n: 52, s: "Te", name: "テルル" },
+        { n: 53, s: "I", name: "ヨウ素" }, { n: 54, s: "Xe", name: "キセノン" },
+        { n: 55, s: "Cs", name: "セシウム" }, { n: 56, s: "Ba", name: "バリウム" },
+        { n: 57, s: "La", name: "ランタン" }, { n: 58, s: "Ce", name: "セリウム" },
+        { n: 59, s: "Pr", name: "プラセオジム" }, { n: 60, s: "Nd", name: "ネオジム" },
+        { n: 61, s: "Pm", name: "プロメチウム" }, { n: 62, s: "Sm", name: "サマリウム" },
+        { n: 63, s: "Eu", name: "ユウロピウム" }, { n: 64, s: "Gd", name: "ガドリニウム" },
+        { n: 65, s: "Tb", name: "テルビウム" }, { n: 66, s: "Dy", name: "ジスプロシウム" },
+        { n: 67, s: "Ho", name: "ホルミウム" }, { n: 68, s: "Er", name: "エルビウム" },
+        { n: 69, s: "Tm", name: "ツリウム" }, { n: 70, s: "Yb", name: "イッテルビウム" },
+        { n: 71, s: "Lu", name: "ルテチウム" }, { n: 72, s: "Hf", name: "ハフニウム" },
+        { n: 73, s: "Ta", name: "タンタル" }, { n: 74, s: "W", name: "タングステン" },
+        { n: 75, s: "Re", name: "レニウム" }, { n: 76, s: "Os", name: "オスミウム" },
+        { n: 77, s: "Ir", name: "イリジウム" }, { n: 78, s: "Pt", name: "白金" },
+        { n: 79, s: "Au", name: "金" }, { n: 80, s: "Hg", name: "水銀" },
+        { n: 81, s: "Tl", name: "タリウム" }, { n: 82, s: "Pb", name: "鉛" },
+        { n: 83, s: "Bi", name: "ビスマス" }, { n: 84, s: "Po", name: "ポロニウム" },
+        { n: 85, s: "At", name: "アスタチン" }, { n: 86, s: "Rn", name: "ラドン" },
+        { n: 87, s: "Fr", name: "フランシウム" }, { n: 88, s: "Ra", name: "ラジウム" },
+        { n: 89, s: "Ac", name: "アクチニウム" }, { n: 90, s: "Th", name: "トリウム" },
+        { n: 91, s: "Pa", name: "プロトアクチニウム" }, { n: 92, s: "U", name: "ウラン" },
+        { n: 93, s: "Np", name: "ネプツニウム" }, { n: 94, s: "Pu", name: "プルトニウム" },
+        { n: 95, s: "Am", name: "アメリシウム" }, { n: 96, s: "Cm", name: "キュリウム" },
+        { n: 97, s: "Bk", name: "バークリウム" }, { n: 98, s: "Cf", name: "カリホルニウム" },
+        { n: 99, s: "Es", name: "アインシュタニウム" }, { n: 100, s: "Fm", name: "フェルミウム" },
+        { n: 101, s: "Md", name: "メンデレビウム" }, { n: 102, s: "No", name: "ノーベリウム" },
+        { n: 103, s: "Lr", name: "ローレンシウム" }, { n: 104, s: "Rf", name: "ラザホージウム" },
+        { n: 105, s: "Db", name: "ドブニウム" }, { n: 106, s: "Sg", name: "シーボーギウム" },
+        { n: 107, s: "Bh", name: "ボーリウム" }, { n: 108, s: "Hs", name: "ハッシウム" },
+        { n: 109, s: "Mt", name: "マイトネリウム" }, { n: 110, s: "Ds", name: "ダームスタチウム" },
+        { n: 111, s: "Rg", name: "レントゲニウム" }, { n: 112, s: "Cn", name: "コペルニシウム" },
+        { n: 113, s: "Nh", name: "ニホニウム" }, { n: 114, s: "Fl", name: "フレロビウム" },
+        { n: 115, s: "Mc", name: "モスコビウム" }, { n: 116, s: "Lv", name: "リバモリウム" },
+        { n: 117, s: "Ts", name: "テネシン" }, { n: 118, s: "Og", name: "オガネソン" }
+    ];
+
+    let quizList = [], currentIndex = 0, isNameMode = false;
+    let score = 0, solvedCount = 0, isConfirmed = false, isQuizActive = false;
+    let isEndless = false, currentLife = 1, isGameOver = false;
+
+    function updateLifeLabel(val) { document.getElementById('life-val').innerText = val; }
+    const slider = document.getElementById('life-slider');
+    slider.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        let val = parseInt(slider.value);
+        slider.value = (e.deltaY < 0) ? Math.min(10, val + 1) : Math.max(1, val - 1);
+        updateLifeLabel(slider.value);
+    });
+
+    function setRange(start, end) {
+        document.getElementById('range-start').value = start;
+        document.getElementById('range-end').value = end;
+    }
+
+    function startQuiz() {
+        isEndless = false; isGameOver = false;
+        const start = parseInt(document.getElementById('range-start').value);
+        const end = parseInt(document.getElementById('range-end').value);
+        isNameMode = document.getElementById('normal-mode-toggle').checked;
+        quizList = allElements.filter(e => e.n >= start && e.n <= end);
+        if (document.getElementById('random-toggle').checked) quizList.sort(() => Math.random() - 0.5);
+        initQuiz();
+    }
+
+    function startEndlessMode() {
+        isEndless = true; isGameOver = false;
+        currentLife = parseInt(document.getElementById('life-slider').value);
+        isNameMode = document.getElementById('endless-mode-toggle').checked;
+        quizList = [...allElements].sort(() => Math.random() - 0.5);
+        initQuiz();
+    }
+
+    function initQuiz() {
+        score = 0; solvedCount = 0; currentIndex = 0;
+        isQuizActive = true;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        
+        const exitBtn = document.getElementById('exit-btn');
+        exitBtn.innerText = "中断";
+        exitBtn.className = "btn btn-secondary";
+        document.getElementById('action-btn').disabled = false;
+
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        if (!isEndless && solvedCount >= quizList.length) return showFinalResult();
+        if (isEndless && currentIndex >= quizList.length) {
+            quizList.sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+        }
+
+        isConfirmed = false;
+        const current = quizList[currentIndex];
+        document.getElementById('q-progress').innerText = `No. ${current.n} (${solvedCount + 1}/${isEndless ? "∞" : quizList.length})`;
+        document.getElementById('life-display').innerText = isEndless ? "❤".repeat(currentLife) : "";
+
+        const display = document.getElementById('symbol-display');
+        display.innerText = isNameMode ? current.name : current.s;
+        display.style.fontSize = (isNameMode && current.name.length > 5) ? "36px" : "72px";
+        display.style.color = "inherit";
+
+        const input = document.getElementById('answer-input');
+        input.value = ''; input.disabled = false; input.focus();
+        document.getElementById('result-mark').innerText = '';
+        document.getElementById('action-btn').innerText = "送信";
+        document.getElementById('giveup-btn').classList.add('hidden');
+    }
+
+    function handleAction() {
+        if (isGameOver) return;
+        if (isConfirmed) {
+            currentIndex++; solvedCount++; nextQuestion();
+        } else {
+            checkAnswer();
+        }
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('answer-input');
+        const userInput = input.value.trim().toLowerCase();
+        const current = quizList[currentIndex];
+        const correctStr = isNameMode ? current.s : current.name;
+        const resMark = document.getElementById('result-mark');
+
+        if (userInput === correctStr.toLowerCase()) {
+            resMark.innerText = "〇";
+            resMark.style.color = "var(--md-sys-color-success)";
+            score++;
+            lockInput();
+        } else {
+            resMark.innerText = "×";
+            resMark.style.color = "var(--md-sys-color-error)";
+            
+            if (isEndless) {
+                currentLife--;
+                document.getElementById('life-display').innerText = "❤".repeat(Math.max(0, currentLife));
+                if (currentLife <= 0) {
+                    processGameOver(correctStr);
+                } else {
+                    showAnswer();
+                }
+            } else {
+                document.getElementById('giveup-btn').classList.remove('hidden');
+            }
+        }
+    }
+
+    function showAnswer() {
+        const current = quizList[currentIndex];
+        const correctStr = isNameMode ? current.s : current.name;
+        const display = document.getElementById('symbol-display');
+        display.innerText = correctStr;
+        display.style.color = "var(--md-sys-color-error)";
+        display.style.fontSize = (correctStr.length > 5) ? "36px" : "48px";
+        lockInput();
+    }
+
+    function processGameOver(correctStr) {
+        isGameOver = true;
+        showAnswer();
+        document.getElementById('action-btn').disabled = true;
+        document.getElementById('action-btn').innerText = "終了";
+        const exitBtn = document.getElementById('exit-btn');
+        exitBtn.innerText = "リザルトへ";
+        exitBtn.className = "btn btn-result-direct";
+    }
+
+    function lockInput() {
+        isConfirmed = true;
+        document.getElementById('answer-input').disabled = true;
+        document.getElementById('action-btn').innerText = "次へ";
+        document.getElementById('giveup-btn').classList.add('hidden');
+    }
+
+    function showFinalResult() {
+        if (!isQuizActive) return;
+        isQuizActive = false;
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+
+        const title = document.getElementById('result-title');
+        if (isEndless && isGameOver) {
+            title.innerText = "GAME OVER";
+            title.style.color = "var(--md-sys-color-error)";
+        } else {
+            title.innerText = "Result";
+            title.style.color = "var(--md-sys-color-primary)";
+        }
+
+        const denominator = solvedCount + (isConfirmed ? 1 : 0);
+        const accuracy = denominator > 0 ? Math.round((score / denominator) * 100) : 0;
+        document.getElementById('res-line-correct').style.display = isEndless ? 'none' : 'flex';
+        document.getElementById('res-line-accuracy').style.display = isEndless ? 'none' : 'flex';
+        
+        let starCount = 0;
+        if (isEndless) {
+            document.getElementById('res-range').innerText = `${score}問突破`;
+            if (score >= 236) starCount = 10;
+            else if (score >= 118) starCount = 5 + Math.floor(((score-118)/118)*5);
+            else if (score >= 90) starCount = 4;
+            else if (score >= 60) starCount = 3;
+            else if (score >= 30) starCount = 2;
+            else if (score >= 1) starCount = 1;
+        } else {
+            document.getElementById('res-range').innerText = `${document.getElementById('range-start').value} ~ ${document.getElementById('range-end').value}`;
+            document.getElementById('res-correct').innerText = `${score} / ${denominator}`;
+            document.getElementById('res-accuracy').innerText = accuracy + "%";
+            if (accuracy === 100) starCount = 5;
+            else if (accuracy >= 80) starCount = 4;
+            else if (accuracy >= 60) starCount = 3;
+            else if (accuracy >= 40) starCount = 2;
+            else if (accuracy >= 1) starCount = 1;
+        }
+
+        let stars = "";
+        for(let i=1; i<=Math.max(5, starCount); i++) stars += (i<=starCount) ? "★" : "☆";
+        document.getElementById('res-stars').innerText = stars;
+        document.getElementById('res-excellent').innerText = (isEndless && score >= 236) ? "Excellent!!" : "";
+    }
+
+    window.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAction(); });
+</script>
+</body>
+</html>
