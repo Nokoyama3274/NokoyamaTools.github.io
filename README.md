@@ -1,1 +1,3 @@
-# NokoyamaTools.github.io
+# NokoyamaTools
+当サイトは**Nokoyama3274**によって運営されています。
+このページに公開されているものはｸﾘｴｲﾃｨﾌﾞｺﾓﾝｽﾞ CC0に該当します。
